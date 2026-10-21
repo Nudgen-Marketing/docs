@@ -35,7 +35,7 @@
               "guides/create-mailbox",
               "guides/plus-aliases",
               "guides/webhooks",
-              "guides/site-analytics",
+              "guides/business-knowledge",
               "guides/custom-domains",
               "guides/task-triager",
               "guides/urgent-email-detection",
@@ -307,7 +307,11 @@
     },
     {
       "source": "/guides/customer-support",
-      "destination": "/guides/site-analytics"
+      "destination": "/guides/business-knowledge"
+    },
+    {
+      "source": "/guides/site-analytics",
+      "destination": "/guides/business-knowledge"
     },
     {
       "source": "/concepts/agent-wallet",
