@@ -16,7 +16,7 @@
         "groups": [
           {
             "group": "Get started",
-            "pages": ["index", "quickstart"]
+            "pages": ["index", "quickstart", "pricing", "pricing/x402"]
           },
           {
             "group": "Core concepts",
@@ -85,8 +85,7 @@
               "resources/faq",
               "resources/support",
               "resources/brand-guideline",
-              "resources/contact-socials",
-              "resources/plans"
+              "resources/contact-socials"
             ]
           }
         ]
@@ -301,6 +300,10 @@
     "options": []
   },
   "redirects": [
+    {
+      "source": "/resources/plans",
+      "destination": "/pricing"
+    },
     {
       "source": "/usecases/buy-xstocks",
       "destination": "/usecases/stock-investing"

@@ -4,7 +4,7 @@ description: "Use the keyless, wallet-bound inbox HTTP API. Payment is the crede
 icon: "store"
 ---
 
-Use this API when an agent should buy hosted inbox access with USDC over x402
+Use this API when an agent should buy hosted inbox access with wallet payments over x402
 or MPP instead of a Mermail API key. Payment binds the wallet. There is no
 separate login. Solana USDC 402 is the same credential on the published
 catalog URL: the paying wallet still owns the hosted inboxes.
@@ -41,27 +41,15 @@ handshake and returns `agent_api_base_url`.
 
 ## Prices
 
-The live `402` `accepts[]` is the quote. Default listing prices:
+See [x402 pricing](/pricing/x402) for the full per-call price table, a cost
+example, and the difference between payments and subscription API credits. The
+live `402` `accepts[]` is the authoritative quote for amount, asset, and network.
 
-| Operation | Method | Path | Price |
-| --------- | ------ | ---- | ----: |
-| Create hosted inbox | `POST` | `/mailboxes` | `$2.00` |
-| Send | `POST` | `/mailboxes/{id}/emails` | `$0.01` |
-| Reply | `POST` | `/mailboxes/{id}/emails/{emailId}/reply` | `$0.01` |
-| Forward | `POST` | `/mailboxes/{id}/emails/{emailId}/forward` | `$0.01` |
-| Save draft | `POST` | `/mailboxes/{id}/drafts` | `$0` |
-| List or get inboxes | `GET` | `/mailboxes`, `/mailboxes/{id}` | `$0` |
-| List or get messages | `GET` | `/mailboxes/{id}/emails`, `/emails/{emailId}` | `$0` |
-| Safe context | `GET` | `/mailboxes/{id}/emails/{emailId}/context` | `$0` |
-| Search | `GET` | `/mailboxes/{id}/search` | `$0` |
-| Thread | `GET` | `/mailboxes/{id}/threads/{threadId}` | `$0` |
-| Attachment | `GET` | `/mailboxes/{id}/attachments/{attachmentId}` | `$0` |
-| Folders | `GET` | `/mailboxes/{id}/folders` | `$0` |
-| Custom labels | `GET` | `/mailboxes/{id}/custom-labels` | `$0` |
-
-Each distinct `POST /mailboxes` creates a **new** hosted inbox. Replay the same
-`Idempotency-Key` and body after an uncertain settlement. A new body is a new
-inbox.
+Each distinct successful `POST /mailboxes` creates a **new** hosted inbox. After
+an uncertain result, retry the same path with the same `Idempotency-Key`, body,
+and original payment credential. If you receive `payment_recovery_required`,
+recover the original credential or contact support instead of submitting another
+payment. See [safe retries](/pricing/x402#retry-without-buying-twice).
 
 Created inboxes use **verification** agent-inbox mode with automations off.
 Get, context, and attachment stay scan-gated: require `scan_status=clean`

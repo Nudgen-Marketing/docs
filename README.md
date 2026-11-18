@@ -42,4 +42,5 @@ If your system Node version is too new for the Mintlify CLI, run the commands wi
 - `guides/` contains task-based setup docs.
 - `integrations/` covers provider integrations.
 - `api-reference/` covers app API intro, auth, and discovery.
-- `resources/` covers plans.
+- `pricing.mdx` and `pricing/x402.mdx` cover workspace plans and per-call payments.
+- `resources/` covers support, security, and other product resources.

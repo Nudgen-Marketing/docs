@@ -31,24 +31,18 @@ Each endpoint page in this reference shows **plan badges** (sidebar tag + Plans 
 
 | Badge | Meaning |
 | --- | --- |
-| `All plans` | Free, Developer, and Enterprise |
-| `Developer+` | Developer and Enterprise only (`403` on Free) |
+| `All plans` | Free, Developer, Growth, and Enterprise |
+| `Developer+` | Developer, Growth, and Enterprise only (`403` on Free) |
 
 ---
 
 ## Plans at a glance
 
-| | Free | Developer | Enterprise |
-| --- | ---: | ---: | ---: |
-| API keys | 1 | 5 | Unlimited |
-| API credits / period | 1,000 | 50,000 | Soft unlimited |
-| API RPM | 60 | 300 | Unlimited |
-| Core API catalog | Yes | Yes | Yes |
-| Developer-gated APIs | No (`403`) | Yes | Yes |
+See [Pricing](/pricing#usage-limits) for API key limits, API credits, RPM, and
+workspace allowances across Free, Developer, Growth, and Enterprise.
 
-Full workspace limits (inboxes, email volume, storage): [Plans](/resources/plans).
-
-Enterprise shares the same endpoint list as Developer — higher quotas, not extra customer paths.
+Growth and Enterprise share the same endpoint list as Developer, with higher
+quotas.
 
 ---
 
@@ -56,10 +50,10 @@ Enterprise shares the same endpoint list as Developer — higher quotas, not ext
 
 <Steps>
   <Step title="Create an API key">
-    In Mermail → **Settings → API Keys** → copy `sk-proj-…` once (Free: 1 key, Developer: up to 5).
+    In Mermail → **Settings → API Keys** → copy `sk-proj-…` once (Free: 1 key, Developer: up to 5, Growth: up to 10).
   </Step>
   <Step title="Pick an endpoint">
-    Use the sidebar in this API Reference. Prefer core catalog endpoints on Free; Developer-gated paths need Developer or Enterprise.
+    Use the sidebar in this API Reference. Prefer core catalog endpoints on Free; Developer-gated paths need Developer, Growth, or Enterprise.
   </Step>
   <Step title="Authorize and send">
     Open the page → **Try it** → paste your API key → fill params → send. Or copy a **cURL / Python / JavaScript / PHP / Go / Java / Ruby** snippet from the language dropdown.
@@ -125,7 +119,7 @@ Auth: `x-api-key`. Metered with credits + RPM. Open each group in the sidebar fo
     scheduled sends, threads, folders, search, and custom labels under
     `/api/v1/mailboxes/{mailboxId}/...`.
 
-    Typical costs: send / reply / forward / schedule = **5**; draft regenerate = **15**; most reads = **1**, writes = **2**.
+    Typical costs: send / reply / forward = **5**; schedule = **2**; draft regenerate = **15** (or **2** with separate AI metering); most reads = **1**, writes = **2**.
   </Accordion>
 
   <Accordion title="AI agent">
@@ -136,7 +130,7 @@ Auth: `x-api-key`. Metered with credits + RPM. Open each group in the sidebar fo
     | `PATCH` | `/api/v1/mailboxes/{mailboxId}/agent-conversations/{conversationId}` | 2 |
     | `DELETE` | `/api/v1/mailboxes/{mailboxId}/agent-conversations/{conversationId}` | 2 |
     | `GET` | `/api/v1/mailboxes/{mailboxId}/agent-conversations/{conversationId}/messages` | 1 |
-    | `POST` | `/api/agent/mailbox` | 25 |
+    | `POST` | `/api/agent/mailbox` | 25, or 2 with separate AI metering |
   </Accordion>
 
   <Accordion title="Task triage">
@@ -154,7 +148,7 @@ Auth: `x-api-key`. Metered with credits + RPM. Open each group in the sidebar fo
 
 ---
 
-## Developer-gated APIs (Developer + Enterprise)
+## Developer-gated APIs (Developer, Growth, and Enterprise)
 
 Free workspaces receive `403` on these paths. Upgrade to unlock them.
 
@@ -184,15 +178,17 @@ have a 50 MiB request-fingerprint body limit; larger bodies return `413`
 | ai_light | 15 |
 | ai_heavy | 25 |
 
-Free and Developer return `402` (`credits_exhausted`) when the period pool is empty. Enterprise soft-unlimited still records usage. Check remaining balance via `GET /api/v1/workspaces/{workspaceId}/usage/credits`.
+When AI usage is metered separately, mailbox chat and draft regeneration use
+2 API credits plus the separate AI allowance instead of the heavy or light API
+credit rate.
+
+Free, Developer, and Growth return `402` (`credits_exhausted`) when the period pool is empty. Enterprise soft-unlimited still records usage. Check remaining balance via `GET /api/v1/workspaces/{workspaceId}/usage/credits`.
 
 ## Rate limits
 
-| Plan | Default RPM |
-| --- | ---: |
-| Free | 60 |
-| Developer | 300 |
-| Enterprise | Unlimited |
+The standard limits are **10 RPM** on Free, **100 RPM** on Developer, and
+**150 RPM** on Growth. Enterprise has unlimited API RPM by default. See
+[Pricing](/pricing#usage-limits) for the full comparison.
 
 Over limit → `429`.
 

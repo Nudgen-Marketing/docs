@@ -1,0 +1,151 @@
+---
+title: "Pricing"
+description: "Compare Mermail subscription plans, API credits, usage limits, and pay-per-call x402 pricing."
+icon: "credit-card"
+---
+
+Choose a workspace plan for the Mermail console, API keys, MCP, and automation.
+Choose the [Agent Marketplace API](/pricing/x402) when your agent needs hosted
+mailboxes with wallet-based, per-call payments.
+
+<Columns cols={2}>
+  <Card title="Workspace plans" icon="inbox" href="#workspace-plans">
+    Start free, then choose Developer, Growth, or Enterprise as your usage grows.
+  </Card>
+  <Card title="x402 pricing" icon="wallet" href="/pricing/x402">
+    Pay $2 to create a hosted mailbox and $0.01 per send, reply, or forward.
+    Reads and saved drafts are $0 by default.
+  </Card>
+</Columns>
+
+## Workspace plans
+
+Prices are in USD, per workspace. Developer and Growth are monthly subscriptions.
+
+| Plan | Monthly price | Best for |
+| --- | ---: | --- |
+| Free | $0 | Trying Mermail with one agent mailbox |
+| Developer | $19 | Production agents and application workflows |
+| Growth | $49 | Teams that need more mailboxes and sending capacity |
+| Enterprise | Custom | Custom scale, security requirements, and deployment needs |
+
+[Open the console](https://console.mermail.app) to start or manage a plan.
+For Enterprise, [contact Mermail](/resources/support). You can also review the
+[public pricing page](https://mermail.app/pricing).
+
+## Usage limits
+
+These are the standard plan limits. Your workspace's usage and billing screens
+show its current allowance and renewal date.
+
+| Limit | Free | Developer | Growth | Enterprise |
+| --- | ---: | ---: | ---: | ---: |
+| Mailboxes | 1 | 5 | 10 | Custom |
+| Members | Owner only | 5 | 10 | Custom |
+| Sent emails per month | 1,000 | 10,000 | 20,000 | Custom |
+| Daily sending limit | 100 per mailbox | 100 per mailbox | 100 per mailbox | Custom |
+| Storage per mailbox | 1 GB | 10 GB | 20 GB | Custom |
+| Custom domains | Not included | 1 | 1 | 1 |
+| API keys | 1 | 5 | 10 | Unlimited |
+| API requests per minute (RPM) | 10 | 100 | 150 | Unlimited |
+| API credits per period | 1,000 | 50,000 | 75,000 | Unlimited |
+
+Monthly sending usage counts recipients across **To**, **Cc**, and **Bcc**.
+Sending one message to three recipients uses three units of your sending quota.
+API credits and email quota are separate limits.
+
+Free usage periods follow calendar months in UTC. Paid usage periods follow your
+subscription billing period. Check `period_start`, `period_end`, and `remaining`
+in the [usage API](/api-reference/overview) for the current API credit allowance.
+
+### Free API and MCP sending limits
+
+Free workspaces also have a maximum of **10 recipients per request**, with
+recipient windows of **10 per minute**, **50 per hour**, and **200 per day**.
+These limits count every address in To, Cc, and Bcc for external API and MCP
+sends, replies, forwards, and scheduled delivery. In-app session sends do not
+use this additional recipient limiter.
+
+A scheduled message is checked against the per-request cap when created. Its
+recipient-window quota is consumed at delivery. If that quota is exhausted,
+delivery is deferred and the message remains scheduled.
+
+Developer, Growth, and Enterprise do not have this additional recipient limiter.
+Their normal sending, storage, RPM, and credit limits still apply.
+
+## API credits
+
+API credits are usage units for the API-key API at `/api/v1`. They are not USD,
+USDC, or an Agent Wallet balance. An operation that costs 10 credits does not
+charge $10.
+
+| Operation class | API credits |
+| --- | ---: |
+| Read | 1 |
+| Write | 2 |
+| Schedule a send | 2 |
+| Send, reply, or forward | 5 |
+| Create a mailbox | 10 |
+| Light AI operation | 15 |
+| Heavy AI operation | 25 |
+
+See the [API overview](/api-reference/overview#credits) for endpoint costs and
+access requirements. Free includes the core API catalog; custom-domain APIs
+require Developer, Growth, or Enterprise.
+
+When AI usage is metered separately, mailbox chat and draft regeneration use
+2 API credits plus the separate AI allowance, instead of the heavy or light API
+credit rate.
+
+When a metered workspace runs out of API credits, requests return `402` with
+`credits_exhausted`. Exceeding RPM returns `429`. Upgrade or wait for the
+allowance to reset; an x402 payment does not refill this credit pool.
+
+<Note>
+  AI allowances and Agent Wallet payments are separate from API credits. Access
+  to Agent Wallet does not fund the wallet or include purchases from other
+  services. See [Agent Wallet](/agent-wallet/overview) for payment setup.
+</Note>
+
+## Features and support
+
+All workspace plans include threads, labels, attachments, drafts, scheduled
+sending, SDK and MCP access, AI automation, a knowledge database, and Agent Wallet
+access. Feature limits depend on your plan.
+
+| Feature | Free | Developer | Growth | Enterprise |
+| --- | --- | --- | --- | --- |
+| AI automation | Basic | Advanced | Advanced | Custom |
+| Premium AI models with higher quota | Not included | Not included | Included | Flagship models with custom quota |
+| Custom-domain addresses | Not included | Included | Included | Included |
+| Signed webhooks | Not included | Included | Included | Included |
+| Community support | Not included | Included | Included | Included |
+| Email support | Not included | Not included | Included | Priority |
+| 24/7 direct support | Not included | Not included | Not included | Available |
+| OIDC or SAML SSO | Not included | Not included | Not included | Available |
+
+Enterprise can arrange custom volume, overage terms, dedicated routing, and
+private deployment. Confirm compliance and retention requirements with Mermail;
+plan availability does not establish a completed certification or zero data
+retention. See [Security and privacy](/resources/security).
+
+## Manage your subscription
+
+Open **Settings → Billing** in the [Mermail console](https://console.mermail.app)
+to review or change your subscription.
+
+Canceling stops renewal. Paid access continues through the end of your current
+billing period, then the workspace moves to Free. Review the checkout or billing
+screen for the terms of a plan change.
+
+## Which payment option should I choose?
+
+| You need | Choose |
+| --- | --- |
+| Console access, MCP, API keys, or automation | A workspace plan |
+| Custom-domain addresses | Developer, Growth, or Enterprise |
+| Hosted mailboxes paid for by an agent's wallet | [x402 pricing](/pricing/x402) |
+| To pay another service's x402 endpoint | [Agent Wallet payments](/agent-wallet/swaps-and-x402) |
+
+Marketplace payments cover its listed API operations. They do not purchase a
+Developer or Growth subscription or unlock the full workspace API.
