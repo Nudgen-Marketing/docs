@@ -48,6 +48,32 @@ these rates: $2.00 + (100 × $0.01). Reads and saved drafts add $0. This is the
 Mermail operation total; any separately quoted wallet or network fees are not
 included. Sending and storage limits still apply.
 
+## Supported networks
+
+Paid calls accept stablecoins on these networks. Some networks are enabled per
+deployment, so pay with an option from the live challenge rather than this list.
+
+| Network | Network ID | Tokens | Protocols |
+| --- | --- | --- | --- |
+| Base | `eip155:8453` | USDC | x402, MPP |
+| Solana | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` | USDC | x402 |
+| Arc | `eip155:5042` | USDC | x402 |
+| Polygon | `eip155:137` | USDC | x402 |
+| Arbitrum | `eip155:42161` | USDC | x402 |
+| Algorand | As shown in the challenge | USDC | x402 |
+| Celo | `eip155:42220` | USDC, USDT | x402 |
+| BNB Chain | `eip155:56` | U, USD1 | x402 |
+| Incentiv | `eip155:24101` | USDC | x402 |
+| Tempo | `eip155:4217` | Stablecoins | MPP |
+
+On Incentiv, pay with the `incentiv-eoa-tx` scheme from a standard wallet (gas
+in CENT) or the `incentiv-userop` scheme from an Incentiv smart account (gas in
+CENT or USDC). Incentiv does not use the `exact` scheme, and its payments settle
+before the operation runs.
+
+The `$0` identity handshakes are offered on a subset of these networks. The live
+`402` lists them.
+
 ## Why a free call returns 402
 
 Calls without a payment credential return `402 Payment Required`, including
