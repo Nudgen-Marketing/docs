@@ -457,6 +457,12 @@ permanent delete is forced. There is no separate MCP `discard_draft` tool; use
 `delete_email` on the draft id (or ask the mailbox agent via
 `chat_with_mailbox_agent` to discard it).
 
+The mailbox agent can also delete received and sent messages when you ask it to
+through `chat_with_mailbox_agent`. It only moves messages to Trash, where they
+stay recoverable for 30 days; it never deletes permanently and cannot empty
+Trash. Deleting more than 5 messages in one request returns a count and preview
+first, and nothing is deleted until you confirm in a follow-up message.
+
 Destructive Mermail tools (remove member, delete domain/email/folder/label/conversation/triager, bulk delete, empty trash, …) require a short-lived confirmation token. Workspace deletion is not exposed:
 
 1. Call `prepare_destructive_action` with:
