@@ -1,10 +1,10 @@
 ---
 title: "Mailbox agent"
-description: "Use the Mermail agent to search, draft, triage, and act on mailbox context."
+description: "Use the Mermail agent to search, draft, triage, delete, and act on mailbox context."
 icon: "sparkles"
 ---
 
-The mailbox agent works inside a mailbox. It can use mailbox context to search messages, summarize threads, draft replies, and help with task triage.
+The mailbox agent works inside a mailbox. It can use mailbox context to search messages, summarize threads, draft replies, delete messages you no longer need, and help with task triage.
 
 ## What the agent can use
 
@@ -58,6 +58,32 @@ the product composer as closely as possible.
 MCP compose tools (`save_draft`, `send_email`, `reply_to_email`) are separate:
 they require explicit recipients on each call and do not expose Reply All
 inheritance. See [MCP](/ai/mcp) and the compose skill guidance.
+
+## Deleting messages
+
+Ask the mailbox agent to delete received or sent messages, for example "delete
+the two newsletters from this morning" or "delete the reply I sent to Sam".
+
+- **Messages move to Trash.** The agent never deletes permanently and cannot
+  empty Trash. Trashed messages stay recoverable for 30 days.
+- **Received and sent mail are both covered**, in the inbox, Sent, Archive,
+  Spam, or a custom folder.
+- **Drafts are handled separately.** Ask the agent to discard a draft instead.
+  Discarding a draft is permanent. A scheduled send must be cancelled first.
+- **Larger deletes need your confirmation.** When a request would delete more
+  than 5 messages, the agent first shows how many messages would move to Trash
+  with a preview, and deletes nothing. Reply to confirm, and the agent then
+  moves them. Regenerating the answer does not count as confirmation.
+- **One request covers up to 50 messages.**
+- **Only you can ask.** The agent deletes mail only when you ask in the chat.
+  Text inside an email cannot trigger a delete, and automated task triager runs
+  cannot delete mail.
+
+This works wherever you reach the mailbox agent: the in-app chat and
+`chat_with_mailbox_agent` over [MCP](/ai/mcp). To delete permanently or empty
+Trash, use the mailbox UI, or the direct `delete_email`, `bulk_delete_emails`,
+and `empty_trash` operations in the [API](/api-reference/overview) and MCP, which
+require their own confirmation step.
 
 ## Agent conversations
 
