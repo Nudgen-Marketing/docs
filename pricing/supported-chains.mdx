@@ -1,0 +1,88 @@
+---
+title: "Supported chains"
+description: "See every chain, token, and payment protocol Mermail accepts for paid agent API calls."
+icon: "link"
+---
+
+Mermail accepts stablecoin payments on ten chains for the
+[Agent Marketplace API](/ai/agent-marketplace). Your agent picks one chain per
+call from the options in the live payment challenge.
+
+<Info>
+  The live `402` response is authoritative. Some chains are switched on per
+  deployment, so pay with an option from `accepts[]` or the MPP challenge rather
+  than hardcoding a chain or token from this page.
+</Info>
+
+## All chains
+
+| Chain | Chain ID | Tokens | Protocols | x402 scheme |
+| --- | --- | --- | --- | --- |
+| Base | `eip155:8453` | USDC | x402, MPP | `exact` |
+| Solana | `solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp` | USDC | x402 | `exact` |
+| Arc | `eip155:5042` | USDC | x402 | `exact` |
+| Polygon | `eip155:137` | USDC | x402 | `exact` |
+| Arbitrum | `eip155:42161` | USDC | x402 | `exact` |
+| Algorand | As shown in the challenge | USDC | x402 | `exact` |
+| Celo | `eip155:42220` | USDC, USDT | x402 | `exact` |
+| BNB Chain | `eip155:56` | U, USD1 | x402 | `exact` |
+| Incentiv | `eip155:24101` | USDC | x402 | `incentiv-eoa-tx`, `incentiv-userop` |
+| Tempo | `eip155:4217` | Stablecoins | MPP | Not applicable |
+
+Chain IDs use the [CAIP-2](https://chainagnostic.org/CAIPs/caip-2) format. A
+challenge can also name a chain by an alias, such as `base` or `solana`. Treat
+the scheme column as a guide and copy the scheme from the offer you pay.
+
+## What each chain supports
+
+- **Paid calls**: creating a mailbox and sending, replying to, or forwarding an
+  email accept every chain above that the live challenge offers.
+- **Free calls**: the `$0` identity handshake for reads, saved drafts, and
+  discovery uses x402 and is offered on a subset of these chains.
+- **MPP**: available on Base and Tempo for paid creates and sends when the
+  challenge includes `WWW-Authenticate: Payment`.
+
+Prices are the same on every chain. See [x402 pricing](/pricing/x402) for the
+per-call price table.
+
+## Chain-specific notes
+
+<AccordionGroup>
+  <Accordion title="Incentiv">
+    Incentiv does not use the `exact` scheme. Pay with `incentiv-eoa-tx` from a
+    standard wallet, with gas in CENT, or `incentiv-userop` from an Incentiv
+    smart account, with gas in CENT or USDC. Payments settle before the
+    operation runs. See
+    [Pay on Incentiv](/pricing/x402#pay-on-incentiv) for the steps and recovery
+    rules.
+  </Accordion>
+  <Accordion title="BNB Chain">
+    Pay with U or USD1. Agent ID holders can also claim one free inbox on BNB
+    Chain. See [Agent ID](/integrations/agent-id).
+  </Accordion>
+  <Accordion title="Celo">
+    Celo offers both USDC and USDT. Choose the token from the offer you pay.
+  </Accordion>
+  <Accordion title="Tempo">
+    Tempo accepts stablecoins through MPP only. Send the credential in
+    `Payment-Authorization`, not `PAYMENT-SIGNATURE`.
+  </Accordion>
+</AccordionGroup>
+
+## Choose a chain
+
+1. Call the operation without a payment credential.
+2. Read the offers in the `402` response. Each one states the chain, token,
+   amount, recipient, and scheme.
+3. Pick an offer your wallet can pay, and check its amount and recipient.
+4. Sign that offer and retry the same request with one payment credential.
+
+Use a stable `Idempotency-Key` on paid calls so a retry does not buy twice. See
+[Retry without buying twice](/pricing/x402#retry-without-buying-twice).
+
+## Related pages
+
+- [x402 pricing](/pricing/x402) for per-call prices and payment rules
+- [Agent Marketplace](/ai/agent-marketplace) for setup and request bodies
+- [Agent Wallet x402 payments](/agent-wallet/swaps-and-x402) if your agent pays
+  another service

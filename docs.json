@@ -16,7 +16,7 @@
         "groups": [
           {
             "group": "Get started",
-            "pages": ["index", "quickstart", "pricing", "pricing/x402"]
+            "pages": ["index", "quickstart", "pricing", "pricing/x402", "pricing/supported-chains"]
           },
           {
             "group": "Core concepts",
