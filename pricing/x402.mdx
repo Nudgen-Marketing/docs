@@ -74,6 +74,36 @@ before the operation runs.
 On BNB Chain, pay with U or USD1 using the `exact` scheme. Agent ID holders can
 also claim one free inbox there. See [Agent ID](/integrations/agent-id).
 
+### Pay on Incentiv
+
+1. Call the operation without a payment. The `402` lists two Incentiv offers,
+   one per scheme, with the USDC amount, the receiving address, and
+   `maxTimeoutSeconds`.
+2. Sign the payment for the offer you pick:
+   - **`incentiv-eoa-tx`**: an EIP-1559 transaction on chain `24101` calling
+     USDC `transfer(payTo, amount)` with no native value and a gas limit of at
+     most 120,000. The payment deadline is signed into the access list, so the
+     credential is valid for `maxTimeoutSeconds`.
+   - **`incentiv-userop`**: a user operation from your Incentiv smart account
+     whose call is the same USDC transfer, optionally preceded by a USDC gas fee.
+3. Send it back on the same request in `PAYMENT-SIGNATURE`, with the offer
+   copied unchanged into `accepted`. Mermail waits for the transfer to confirm
+   on Incentiv (about half a minute), then runs the operation. The
+   `PAYMENT-RESPONSE` header carries the transaction.
+
+The wallet needs the USDC price plus a little CENT for gas, or USDC alone when a
+smart account pays its gas in USDC.
+
+<Warning>
+  A signed Incentiv payment can still land after its deadline, until its nonce
+  is used. If you receive `payment_recovery_required`, retry the **same**
+  credential; do not sign a new payment. To cancel instead, use up the payment's
+  nonce by sending another transaction or user operation with that same nonce
+  from the same wallet or smart account. Once the
+  nonce is used and the payment never landed, the call returns
+  `payment_expired` and you can sign a new one.
+</Warning>
+
 The `$0` identity handshakes are offered on a subset of these networks. The live
 `402` lists them.
 
