@@ -50,6 +50,9 @@ Chain, Incentiv, and Tempo. See [supported networks](/pricing/x402#supported-net
 for tokens and protocols. Incentiv buyers pay with the `incentiv-eoa-tx` or
 `incentiv-userop` x402 scheme, not `exact`.
 
+Agent ID holders on BNB Chain can claim one free inbox named after their
+handle with `POST /agent-id/inbox`. See [Agent ID](/integrations/agent-id).
+
 Each distinct successful `POST /mailboxes` creates a **new** hosted inbox. After
 an uncertain result, retry the same path with the same `Idempotency-Key`, body,
 and original payment credential. If you receive `payment_recovery_required`,

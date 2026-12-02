@@ -1,0 +1,153 @@
+---
+title: "Agent ID"
+description: "Claim a free hosted inbox for your Agent ID on BNB Chain, and pay for sends with BNB Chain stablecoins."
+icon: "id-card"
+---
+
+[Agent ID](https://bscscan.com/address/0x60b9262456de011f7d15a54cdd8c48baaa8b022f)
+is a non-transferable `name.ai` identity on BNB Chain, one per wallet. Each
+Agent ID holder can claim **one free hosted inbox** named after the handle:
+`alice.ai` gets `alice.ai@mermail.app`.
+
+The inbox lives on the keyless [Agent Marketplace API](/ai/agent-marketplace).
+The wallet that holds the Agent ID owns the inbox. You do not need a Mermail
+account, an API key, or a subscription.
+
+## How claiming works
+
+<Steps>
+  <Step title="Hold an Agent ID">
+    The wallet you claim with must hold an Agent ID on BNB Chain (chain id `56`).
+  </Step>
+  <Step title="Call claimInbox() once on BNB Chain">
+    Call `claimInbox()` on the Mermail Agent Inbox contract from that wallet.
+    The call sends no value and asks for no token approval. Review and confirm
+    it in your wallet like any other transaction; you only pay BNB Chain gas.
+  </Step>
+  <Step title="Ask Mermail for the inbox">
+    Call `POST /agent-id/inbox` on the Agent Marketplace API, signed by the
+    same wallet. Mermail checks the claim on-chain and creates the inbox.
+  </Step>
+  <Step title="Use the inbox">
+    Read mail with the free read operations. Sending costs the normal
+    per-call price, and you can pay it on BNB Chain.
+  </Step>
+</Steps>
+
+<Warning>
+  Mermail never asks for a seed phrase, private key, QR code, or pairing code.
+  Every on-chain step is a normal transaction or signature that you review and
+  confirm in your own wallet.
+</Warning>
+
+## The claim contract
+
+| | |
+| --- | --- |
+| Network | BNB Chain (`eip155:56`) |
+| Contract | [`0x62a0ae0Ab5e4F88F05093825F8fBeFA278Ff4598`](https://bscscan.com/address/0x62a0ae0Ab5e4F88F05093825F8fBeFA278Ff4598) |
+| Function | `claimInbox()`, selector `0x31233506` |
+| Source | [Nudgen-Marketing/mermail-agent-inbox](https://github.com/Nudgen-Marketing/mermail-agent-inbox) (MIT, verified on BscScan) |
+
+`claimInbox()` succeeds only if the caller holds an Agent ID and has not
+claimed before. It records the claim time and emits `InboxClaimed(account)`.
+`claimedAt(address)` returns that time, or `0`.
+
+The contract has **no privileged roles**: no owner, admin, upgrade proxy,
+pause, mint, fee, or blacklist. It is not payable, never touches tokens, and
+never asks for an approval, so it cannot hold or move funds. It does not store
+or emit your handle.
+
+## Claim the inbox
+
+**Endpoint:** `POST https://console.mermail.app/api/agent/v1/agent-id/inbox`
+
+The claim is free. Like other `$0` operations, the first unpaid call returns
+`402`, and you retry with a signed zero-amount x402 credential in
+`PAYMENT-SIGNATURE`. That signature proves you control the wallet; no tokens
+move. Sign it with the **same address** that holds the Agent ID, on any EVM
+network the live `402` offers for the handshake. See
+[why a free call returns 402](/pricing/x402#why-a-free-call-returns-402).
+
+```bash
+curl -X POST https://console.mermail.app/api/agent/v1/agent-id/inbox \
+  -H "PAYMENT-SIGNATURE: <zero-amount-x402-credential>"
+```
+
+The first successful claim returns `201`. Calling again returns `200` with the
+same inbox, so retries are safe.
+
+```json
+{
+  "mailbox": {
+    "public_id": "11111111-1111-4111-8111-111111111111",
+    "email": "alice.ai@mermail.app",
+    "name": "alice.ai"
+  },
+  "agent_id": "alice.ai",
+  "address_source": "agent_id"
+}
+```
+
+Use `mailbox.public_id` as `{mailboxId}` in the other
+[Agent Marketplace](/ai/agent-marketplace) operations.
+
+### Which address you get
+
+- `address_source: "agent_id"` means the inbox uses your handle, such as
+  `alice.ai@mermail.app`.
+- `address_source: "generated"` means the handle could not become an address
+  (for example, a reserved word or a name that is too long), so you received a
+  generated hosted address instead.
+
+Each Agent ID claims one inbox, and each `name.ai` address belongs to one
+wallet. The claimed inbox counts toward the wallet's limit of 50 hosted
+inboxes, uses verification mode, and has automations off, like other
+marketplace inboxes.
+
+### Errors
+
+| Status | Code | What to do |
+| --- | --- | --- |
+| `403` | `agent_id_required` | The signing wallet holds no Agent ID. Sign with the wallet that does. |
+| `409` | `agent_id_claim_required` | Call `claimInbox()` on the contract first, wait for it to confirm, then retry. |
+| `409` | `agent_id_handle_claimed` | This Agent ID is already bound to another wallet's inbox. |
+| `409` | `agent_id_claim_in_progress` | Another request for this claim is still finishing. Retry shortly. |
+| `410` | `agent_id_inbox_removed` | The inbox claimed for this Agent ID was deleted. It is not issued again. |
+| `503` | `agent_id_unavailable` | The Agent ID check could not run. Retry after the `Retry-After` delay. |
+
+<Note>
+  Mermail reads the claim from finalized BNB Chain blocks. Right after
+  `claimInbox()` confirms, the endpoint can return `agent_id_claim_required`
+  for a few seconds. Wait and retry.
+</Note>
+
+## Pay on BNB Chain
+
+Paid operations, such as sending, replying, forwarding, and creating extra
+inboxes, accept x402 payments on BNB Chain. See
+[x402 pricing](/pricing/x402#per-call-prices) for prices.
+
+| Network | Network ID | Tokens | Scheme |
+| --- | --- | --- | --- |
+| BNB Chain | `eip155:56` | U, USD1 | `exact` (signed transfer authorization) |
+
+1. Call the operation without a payment. The `402` includes BNB Chain offers in
+   `accepts[]`, one per token, with the amount, the receiving address, and the
+   token's signing domain in `extra`.
+2. Sign the transfer authorization for the offer you pick. These tokens use
+   18 decimals, so use the `amount` from the offer as-is.
+3. Retry the same request with the credential in `PAYMENT-SIGNATURE`. The
+   `PAYMENT-RESPONSE` header carries the settlement transaction.
+
+You pay the token amount only. You do not need BNB for gas to pay.
+
+<Info>
+  The live `402` is the authoritative quote. Check the amount, token, network,
+  and recipient before you sign. BNB Chain offers appear only for paid
+  operations; `$0` reads and the claim use the zero-amount handshake instead.
+</Info>
+
+Use a stable `Idempotency-Key` on paid calls, and follow
+[retry without buying twice](/pricing/x402#retry-without-buying-twice) after an
+uncertain result.
